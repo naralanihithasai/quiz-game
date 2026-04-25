@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Quiz World</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  background:linear-gradient(135deg,#ffecd2,#fcb69f);
+  position:relative;
+}
+
+/* floating symbols */
+.bg span{
+  position:absolute;
+  font-size:50px;
+  font-weight:bold;
+  color:rgba(255,255,255,0.35);
+  animation:float 8s linear infinite;
+}
+
+@keyframes float{
+  from{
+    transform:translateY(100vh) rotate(0deg);
+  }
+  to{
+    transform:translateY(-120px) rotate(360deg);
+  }
+}
+
+.card{
+  width:450px;
+  max-width:92%;
+  padding:30px;
+  border-radius:25px;
+  background:rgba(255,255,255,0.25);
+  backdrop-filter:blur(15px);
+  box-shadow:0 8px 30px rgba(0,0,0,0.2);
+  text-align:center;
+  z-index:10;
+}
+
+h1{
+  color:#ff5e57;
+  margin-bottom:20px;
+}
+
+h2{
+  margin-bottom:20px;
+  color:#222;
+}
+
+input,select{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  margin:10px 0;
+  font-size:16px;
+  outline:none;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:none;
+  border-radius:12px;
+  font-size:18px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.mainBtn{
+  background:#ff5e57;
+  color:white;
+  font-weight:bold;
+}
+
+.mainBtn:hover{
+  transform:scale(1.05);
+}
+
+.option{
+  background:white;
+  color:#333;
+  font-weight:bold;
+}
+
+.option:hover{
+  background:#ffeaa7;
+}
+
+.correct{
+  background:#2ecc71 !important;
+  color:white !important;
+}
+
+.wrong{
+  background:#e74c3c !important;
+  color:white !important;
+}
+
+.hidden{
+  display:none;
+}
+
+.score{
+  font-size:28px;
+  margin:20px 0;
+  font-weight:bold;
+  color:#2d3436;
+}
+
+.msg{
+  font-size:24px;
+  color:#6c5ce7;
+  font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <span style="left:5%;animation-delay:0s;">+</span>
+  <span style="left:18%;animation-delay:2s;">÷</span>
+  <span style="left:30%;animation-delay:4s;">×</span>
+  <span style="left:45%;animation-delay:1s;">7</span>
+  <span style="left:58%;animation-delay:3s;">9</span>
+  <span style="left:72%;animation-delay:5s;">=</span>
+  <span style="left:88%;animation-delay:2s;">5</span>
+</div>
+
+<!-- Start -->
+<div class="card" id="startPage">
+  <h1>🎨 Creative Quiz World</h1>
+
+  <input type="text" id="name" placeholder="Enter your name">
+
+  <select id="subject">
+    <option>Mathematics</option>
+    <option>Science</option>
+    <option>History</option>
+    <option>Geography</option>
+    <option>General Knowledge</option>
+    <option>Computer Science</option>
+    <option>Entertainment</option>
+  </select>
+
+  <select id="age">
+    <option>Kids</option>
+    <option>Teens</option>
+    <option>Adults</option>
+  </select>
+
+  <button class="mainBtn" onclick="startQuiz()">Start Quiz 🚀</button>
+</div>
+
+<!-- Quiz -->
+<div class="card hidden" id="quizPage">
+  <h2 id="question"></h2>
+  <div id="options"></div>
+</div>
+
+<!-- Result -->
+<div class="card hidden" id="resultPage">
+  <h1>🏆 Final Result</h1>
+  <p id="details"></p>
+  <p class="score" id="scoreText"></p>
+  <p class="msg" id="message"></p>
+  <button class="mainBtn" onclick="location.reload()">Play Again 🔄</button>
+</div>
+
+<script>
+let allQuestions = {
+  Mathematics:[
+    {q:"2 + 3 = ?",options:["4","5","6","7"],ans:"5"},
+    {q:"5 × 2 = ?",options:["10","12","8","15"],ans:"10"},
+    {q:"9 - 4 = ?",options:["5","4","6","3"],ans:"5"}
+  ],
+  Science:[
+    {q:"Plants make food by?",options:["Photosynthesis","Digestion","Breathing","Sleeping"],ans:"Photosynthesis"},
+    {q:"Sun is a?",options:["Planet","Star","Moon","Rock"],ans:"Star"},
+    {q:"Water formula?",options:["H2O","CO2","O2","NaCl"],ans:"H2O"}
+  ],
+  History:[
+    {q:"Father of Nation (India)?",options:["Gandhi","Nehru","Bose","Tagore"],ans:"Gandhi"},
+    {q:"Taj Mahal built by?",options:["Akbar","Shah Jahan","Babur","Aurangzeb"],ans:"Shah Jahan"},
+    {q:"India got independence in?",options:["1947","1950","1930","1960"],ans:"1947"}
+  ],
+  Geography:[
+    {q:"Capital of India?",options:["Delhi","Mumbai","Chennai","Kolkata"],ans:"Delhi"},
+    {q:"Largest ocean?",options:["Atlantic","Pacific","Indian","Arctic"],ans:"Pacific"},
+    {q:"Highest mountain?",options:["K2","Everest","Kilimanjaro","Alps"],ans:"Everest"}
+  ],
+  "General Knowledge":[
+    {q:"National animal of India?",options:["Tiger","Lion","Elephant","Horse"],ans:"Tiger"},
+    {q:"How many days in week?",options:["5","6","7","8"],ans:"7"},
+    {q:"Rainbow has?",options:["7 colors","5 colors","9 colors","3 colors"],ans:"7 colors"}
+  ],
+  "Computer Science":[
+    {q:"Brain of computer?",options:["CPU","Mouse","Keyboard","Monitor"],ans:"CPU"},
+    {q:"HTML stands for?",options:["Hyper Text Markup Language","High Text Machine Language","Home Tool Markup Language","None"],ans:"Hyper Text Markup Language"},
+    {q:"Input device?",options:["Keyboard","Monitor","Speaker","Printer"],ans:"Keyboard"}
+  ],
+  Entertainment:[
+    {q:"How many players in cricket team?",options:["11","10","9","12"],ans:"11"},
+    {q:"Mickey Mouse is a?",options:["Cartoon","Animal","Game","Movie"],ans:"Cartoon"},
+    {q:"Music instrument?",options:["Guitar","Chair","Bottle","Table"],ans:"Guitar"}
+  ]
+};
+
+let questions=[];
+let current=0;
+let score=0;
+let userName="",subject="",age="";
+
+function startQuiz(){
+  userName=document.getElementById("name").value;
+  subject=document.getElementById("subject").value;
+  age=document.getElementById("age").value;
+
+  if(userName===""){
+    alert("Please enter your name");
+    return;
+  }
+
+  questions=allQuestions[subject];
+
+  document.getElementById("startPage").classList.add("hidden");
+  document.getElementById("quizPage").classList.remove("hidden");
+
+  loadQuestion();
+}
+
+function loadQuestion(){
+  let q=questions[current];
+  document.getElementById("question").innerText=q.q;
+
+  let html="";
+  q.options.forEach(option=>{
+    html+=`<button class="option" onclick="checkAnswer(this,'${option}')">${option}</button>`;
+  });
+
+  document.getElementById("options").innerHTML=html;
+}
+
+function checkAnswer(btn,answer){
+  let correct=questions[current].ans;
+  let buttons=document.querySelectorAll(".option");
+
+  buttons.forEach(b=>b.disabled=true);
+
+  if(answer===correct){
+    btn.classList.add("correct");
+    score++;
+    setTimeout(nextQuestion,700);
+  }else{
+    btn.classList.add("wrong");
+    buttons.forEach(b=>{
+      if(b.innerText===correct){
+        b.classList.add("correct");
+      }
+    });
+    setTimeout(nextQuestion,1200);
+  }
+}
+
+function nextQuestion(){
+  current++;
+
+  if(current<questions.length){
+    loadQuestion();
+  }else{
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById("quizPage").classList.add("hidden");
+  document.getElementById("resultPage").classList.remove("hidden");
+
+  let percent=(score/questions.length)*100;
+  let msg="";
+
+  if(percent>=90) msg="Excellent 🟢";
+  else if(percent>=70) msg="Good Job 🔵";
+  else if(percent>=50) msg="Average 🟡";
+  else msg="Try Again 🔴";
+
+  document.getElementById("details").innerHTML=
+    `<b>${userName}</b><br>${subject} | ${age}`;
+
+  document.getElementById("scoreText").innerText=
+    `Score: ${score}/${questions.length}`;
+
+  document.getElementById("message").innerText=msg;
+}
+</script>
+
+</body>
+</html>
