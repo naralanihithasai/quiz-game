@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Quiz World</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  background:linear-gradient(135deg,#ffecd2,#fcb69f);
+  position:relative;
+}
+
+/* floating symbols */
+.bg span{
+  position:absolute;
+  font-size:50px;
+  font-weight:bold;
+  color:rgba(255,255,255,0.35);
+  animation:float 8s linear infinite;
+  user-select:none;
+}
+
+@keyframes float{
+  from{
+    transform:translateY(100vh) rotate(0deg);
+  }
+  to{
+    transform:translateY(-120px) rotate(360deg);
+  }
+}
+
+.card{
+  width:460px;
+  max-width:92%;
+  padding:30px;
+  border-radius:25px;
+  background:rgba(255,255,255,0.28);
+  backdrop-filter:blur(15px);
+  box-shadow:0 8px 30px rgba(0,0,0,0.2);
+  text-align:center;
+  z-index:10;
+}
+
+h1{
+  color:#ff5e57;
+  margin-bottom:20px;
+}
+
+h2{
+  margin-bottom:20px;
+  color:#222;
+  font-size:21px;
+  line-height:1.4;
+}
+
+input,select{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  margin:10px 0;
+  font-size:16px;
+  outline:none;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:none;
+  border-radius:12px;
+  font-size:17px;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.mainBtn{
+  background:#ff5e57;
+  color:white;
+  font-weight:bold;
+}
+
+.mainBtn:hover{
+  transform:scale(1.03);
+  background:#ff4740;
+}
+
+.option{
+  background:white;
+  color:#333;
+  font-weight:bold;
+}
+
+.option:hover:not(:disabled){
+  background:#ffeaa7;
+  transform:translateY(-1px);
+}
+
+.option:disabled{
+  cursor:default;
+}
+
+.correct{
+  background:#2ecc71 !important;
+  color:white !important;
+}
+
+.wrong{
+  background:#e74c3c !important;
+  color:white !important;
+}
+
+.hidden{
+  display:none;
+}
+
+/* Quiz header: counter + timer */
+.quizHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+  font-size:14px;
+  font-weight:bold;
+  color:#2d3436;
+}
+
+.timer{
+  background:rgba(255,255,255,0.75);
+  padding:5px 12px;
+  border-radius:20px;
+  color:#2d3436;
+  transition:background .3s, color .3s;
+}
+
+.timer.urgent{
+  background:#e74c3c;
+  color:white;
+}
+
+/* Progress bar */
+.progressWrap{
+  width:100%;
+  height:8px;
+  background:rgba(255,255,255,0.5);
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:22px;
+}
+
+.progressBar{
+  height:100%;
+  width:0%;
+  background:#ff5e57;
+  transition:width .35s ease;
+}
+
+.score{
+  font-size:28px;
+  margin:16px 0 8px;
+  font-weight:bold;
+  color:#2d3436;
+}
+
+.bestScore{
+  font-size:15px;
+  color:#555;
+  margin-bottom:12px;
+}
+
+.msg{
+  font-size:24px;
+  color:#6c5ce7;
+  font-weight:bold;
+  margin-bottom:16px;
+}
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <span style="left:5%;animation-delay:0s;">+</span>
+  <span style="left:18%;animation-delay:2s;">÷</span>
+  <span style="left:30%;animation-delay:4s;">×</span>
+  <span style="left:45%;animation-delay:1s;">7</span>
+  <span style="left:58%;animation-delay:3s;">9</span>
+  <span style="left:72%;animation-delay:5s;">=</span>
+  <span style="left:88%;animation-delay:2s;">5</span>
+</div>
+
+<!-- Start -->
+<div class="card" id="startPage">
+  <h1>🎨 Creative Quiz World</h1>
+
+  <input type="text" id="name" placeholder="Enter your name" maxlength="30">
+
+  <select id="subject">
+    <option>Mathematics</option>
+    <option>Science</option>
+    <option>History</option>
+    <option>Geography</option>
+    <option>General Knowledge</option>
+    <option>Computer Science</option>
+    <option>Entertainment</option>
+  </select>
+
+  <select id="age">
+    <option>Kids</option>
+    <option>Teens
